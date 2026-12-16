@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Get Well Soon & Semangat Terus, Mawall</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pink-glow: #ff2a85;
+      --bg-dark: #0d0b12;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-dark);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    .font-serif-accent {
+      font-family: 'Playfair Display', serif;
+    }
+
+    .ambient-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.45;
+      animation: floatOrb 10s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(20px, -30px) scale(1.1); }
+    }
+
+    .glass-card {
+      background: rgba(24, 20, 34, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 42, 133, 0.25);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(255, 42, 133, 0.12);
+    }
+
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .vinyl-spinning {
+      animation: spinVinyl 8s linear infinite;
+    }
+
+    .vinyl-paused {
+      animation-play-state: paused;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) scale(0.8) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-160px) scale(1.3) rotate(18deg);
+        opacity: 0;
+      }
+    }
+
+    .floating-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      animation: floatUp 1.8s ease-out forwards;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 42, 133, 0.5); }
+      50% { box-shadow: 0 0 0 14px rgba(255, 42, 133, 0); }
+    }
+
+    .btn-pulse {
+      animation: pulseGlow 2.2s infinite;
+    }
+
+    @keyframes eqBar {
+      0%, 100% { height: 6px; }
+      50% { height: 18px; }
+    }
+
+    .eq-active .bar-1 { animation: eqBar 0.7s ease-in-out infinite; }
+    .eq-active .bar-2 { animation: eqBar 0.5s ease-in-out infinite 0.15s; }
+    .eq-active .bar-3 { animation: eqBar 0.8s ease-in-out infinite 0.3s; }
+    .eq-active .bar-4 { animation: eqBar 0.6s ease-in-out infinite 0.1s; }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center px-4 py-8 relative">
+
+  <div class="ambient-orb w-72 h-72 bg-pink-600/40 -top-16 -left-16"></div>
+  <div class="ambient-orb w-80 h-80 bg-purple-700/30 bottom-0 -right-20" style="animation-delay: 2s;"></div>
+
+  <!-- TAP TO OPEN OVERLAY -->
+  <div id="welcomeOverlay" class="fixed inset-0 z-50 bg-[#0d0b12]/95 backdrop-blur-xl flex flex-col items-center justify-center p-6 text-center transition-opacity duration-700">
+    <div class="w-20 h-20 rounded-full bg-pink-500/20 border border-pink-500/40 flex items-center justify-center mb-6 btn-pulse">
+      <svg class="w-10 h-10 text-pink-400" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+    </div>
+    <p class="text-xs uppercase tracking-[0.25em] text-pink-400 font-semibold mb-2">Ada Pesan & Lagu Buat Kamu</p>
+    <h1 class="font-serif-accent italic text-3xl text-white mb-3">Hai, Mawall ✨</h1>
+    <p class="text-sm text-slate-300 max-w-xs mb-8 leading-relaxed">
+      Nyalain volume HP kamu dulu ya, terus tap tombol di bawah buat buka.
+    </p>
+    <button onclick="openCard()" class="px-8 py-3.5 rounded-full bg-gradient-to-r from-pink-600 to-rose-500 text-white font-semibold text-sm tracking-wide shadow-lg shadow-pink-600/30 active:scale-95 transition">
+      Buka & Putar Lagu 🎵
+    </button>
+  </div>
+
+  <!-- TOP ACTION BAR -->
+  <div class="w-full max-w-md flex items-center justify-between mb-4 z-10">
+    <div class="flex items-center gap-2">
+      <span class="w-2.5 h-2.5 rounded-full bg-pink-500 animate-ping"></span>
+      <span class="text-xs font-medium text-pink-300/90 tracking-wider uppercase">Get Well Soon Card</span>
+    </div>
+    <button onclick="openModal('qrModal')" title="Tampilkan QR Code" class="p-2.5 rounded-full glass-card text-pink-300 hover:text-white active:scale-95 transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 3h3v4h-3v-4zm4-3h3v3h-3v-3zm0 5h3v2h-3v-2z"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- MAIN CARD -->
+  <main class="w-full max-w-md glass-card rounded-3xl p-6 sm:p-7 z-10 relative overflow-hidden">
+
+    <!-- Music Player -->
+    <div class="bg-black/40 border border-white/10 rounded-2xl p-3.5 mb-6 flex items-center gap-3.5">
+      <div id="vinylDisc" class="w-12 h-12 rounded-full bg-gradient-to-tr from-pink-600 via-rose-500 to-amber-300 p-0.5 flex-shrink-0 vinyl-spinning vinyl-paused shadow-md">
+        <div class="w-full h-full rounded-full bg-[#14111c] flex items-center justify-center">
+          <div class="w-3.5 h-3.5 rounded-full bg-pink-500 border-2 border-white"></div>
+        </div>
+      </div>
+
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-1.5">
+          <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-pink-500/20 text-pink-300">Now Playing</span>
+          <div id="eqBars" class="flex items-end gap-0.5 h-4">
+            <span class="w-0.5 bg-pink-400 rounded-full h-1.5 bar-1"></span>
+            <span class="w-0.5 bg-pink-400 rounded-full h-2.5 bar-2"></span>
+            <span class="w-0.5 bg-pink-400 rounded-full h-1.5 bar-3"></span>
+            <span class="w-0.5 bg-pink-400 rounded-full h-2 bar-4"></span>
+          </div>
+        </div>
+        <p class="text-sm font-semibold text-white truncate mt-1">Hannah Montana</p>
+      </div>
+
+      <button id="playPauseBtn" onclick="toggleAudio()" class="w-10 h-10 rounded-full bg-pink-500 hover:bg-pink-400 text-white flex items-center justify-center flex-shrink-0 shadow-md shadow-pink-500/30 active:scale-90 transition">
+        <svg id="playIcon" class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M8 5v14l11-7z"/>
+        </svg>
+        <svg id="pauseIcon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Greeting Header -->
+    <div class="text-center mb-5">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-500/15 border border-pink-500/30 text-pink-300 text-xs font-medium mb-3">
+        <span>🌷</span> <span>Cepet Sembuh Ya</span>
+      </div>
+      <h2 class="font-serif-accent italic text-2xl sm:text-3xl text-white leading-snug">
+        Semangat Terus, <span class="text-pink-400">Mawall</span>!
+      </h2>
+    </div>
+
+    <!-- Message Body -->
+    <div class="bg-white/[0.03] border border-white/10 rounded-2xl p-5 mb-6">
+      <p class="text-sm sm:text-[15px] text-slate-200 leading-relaxed">
+        Kamu pasti cape yaa mawall sama kerjaan ditambah lagi haid terus kamu lagi kurang sehat kan, jangan telat makan lohh kamu, dan jangan lupa juga minum air putih yang banyak.
+        <br><br>
+        Kalo mau ditemenin boleh ko vc aku juga kebetulan aku hari ini engga ngampus koo. Cepet sehat lagi ya! 🤍
+      </p>
+      <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+        <span>Dari: <strong class="text-pink-300 font-semibold">Bale</strong></span>
+        <span id="hugCounterBadge" class="text-pink-400 font-medium">0 Semangat Terkirim</span>
+      </div>
+    </div>
+
+    <!-- Checklist -->
+    <div class="mb-6">
+      <div class="flex items-center justify-between mb-2.5">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Checklist Biar Cepet Pulih:</p>
+        <span id="checklistStatus" class="text-[11px] text-pink-300 font-medium hidden">Tersimpan! ✅</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-xs mb-3">
+        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-white/5 border border-white/10 cursor-pointer hover:border-pink-500/40 transition">
+          <input type="checkbox" id="chk-air" class="recovery-chk accent-pink-500 w-4 h-4 rounded">
+          <span class="text-slate-200">Minum air hangat 💧</span>
+        </label>
+        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-white/5 border border-white/10 cursor-pointer hover:border-pink-500/40 transition">
+          <input type="checkbox" id="chk-makan" class="recovery-chk accent-pink-500 w-4 h-4 rounded">
+          <span class="text-slate-200">Makan teratur 🍲</span>
+        </label>
+        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-white/5 border border-white/10 cursor-pointer hover:border-pink-500/40 transition">
+          <input type="checkbox" id="chk-obat" class="recovery-chk accent-pink-500 w-4 h-4 rounded">
+          <span class="text-slate-200">Minum obat/vitamin 💊</span>
+        </label>
+        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-white/5 border border-white/10 cursor-pointer hover:border-pink-500/40 transition">
+          <input type="checkbox" id="chk-tidur" class="recovery-chk accent-pink-500 w-4 h-4 rounded">
+          <span class="text-slate-200">Istirahat cukup 😴</span>
+        </label>
+      </div>
+      <button id="saveChecklistBtn" onclick="saveChecklist()" class="w-full py-2 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-pink-500/30 text-pink-200 font-medium text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+        <span>💾</span> <span>Simpan Checklist</span>
+      </button>
+    </div>
+
+    <!-- Send Semangat Button -->
+    <button onclick="sendVirtualHug(event)" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-pink-600 to-rose-500 hover:from-pink-500 hover:to-rose-400 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-pink-600/25 active:scale-95 transition">
+      <span>🤗</span> <span>Kirim Semangat</span>
+    </button>
+  </main>
+
+  <!-- FILE LAGU -->
+  <audio id="mySongPlayer" src="lagu1.mp3" loop preload="auto"></audio>
+
+  <!-- QR CODE MODAL -->
+  <div id="qrModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="glass-card w-full max-w-sm rounded-3xl p-6 text-center relative">
+      <button onclick="closeModal('qrModal')" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1">✕</button>
+      <h3 class="text-lg font-bold text-white mb-1">Scan QR di HP 📱</h3>
+      <p class="text-xs text-slate-300 mb-5">Pastikan web sudah online (GitHub Pages) agar QR bisa dibuka dari HP Mawall.</p>
+      <div class="bg-white p-4 rounded-2xl inline-block mx-auto mb-5">
+        <div id="qrcodeContainer"></div>
+      </div>
+      <div class="flex flex-col gap-2">
+        <button onclick="downloadQR()" class="w-full py-2.5 px-4 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-semibold text-sm transition">
+          Download Gambar QR ⬇️
+        </button>
+        <button onclick="copyShareLink()" id="copyLinkBtn" class="w-full py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 font-medium text-xs transition">
+          Salin Link Kartu 🔗
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let hugCount = 0;
+    let isPlaying = false;
+    const songAudio = document.getElementById('mySongPlayer');
+
+    // Load checklist state from localStorage
+    function loadChecklist() {
+      const saved = JSON.parse(localStorage.getItem('mawall_checklist') || '{}');
+      document.querySelectorAll('.recovery-chk').forEach(chk => {
+        if (saved[chk.id]) chk.checked = true;
+      });
+    }
+
+    // Save checklist state to localStorage
+    function saveChecklist() {
+      const state = {};
+      let checkedCount = 0;
+      document.querySelectorAll('.recovery-chk').forEach(chk => {
+        state[chk.id] = chk.checked;
+        if (chk.checked) checkedCount++;
+      });
+      localStorage.setItem('mawall_checklist', JSON.stringify(state));
+
+      const btn = document.getElementById('saveChecklistBtn');
+      const status = document.getElementById('checklistStatus');
+      btn.innerHTML = `<span>✅</span> <span>Checklist Tersimpan (${checkedCount}/4)</span>`;
+      status.classList.remove('hidden');
+
+      setTimeout(() => {
+        btn.innerHTML = `<span>💾</span> <span>Simpan Checklist</span>`;
+        status.classList.add('hidden');
+      }, 2200);
+    }
+
+    function updatePlayerUI(playing) {
+      isPlaying = playing;
+      document.getElementById('playIcon').classList.toggle('hidden', playing);
+      document.getElementById('pauseIcon').classList.toggle('hidden', !playing);
+      document.getElementById('vinylDisc').classList.toggle('vinyl-paused', !playing);
+      document.getElementById('eqBars').classList.toggle('eq-active', playing);
+    }
+
+    function startMusic() {
+      songAudio.play().then(() => {
+        updatePlayerUI(true);
+      }).catch((err) => {
+        console.warn("Audio belum bisa diputar, pastikan file lagu1.mp3 ada di folder yang sama:", err);
+        updatePlayerUI(false);
+      });
+    }
+
+    function pauseMusic() {
+      songAudio.pause();
+      updatePlayerUI(false);
+    }
+
+    function toggleAudio() {
+      if (isPlaying) pauseMusic();
+      else startMusic();
+    }
+
+    songAudio.addEventListener('pause', () => updatePlayerUI(false));
+    songAudio.addEventListener('play', () => updatePlayerUI(true));
+
+    function openCard() {
+      const overlay = document.getElementById('welcomeOverlay');
+      overlay.style.opacity = '0';
+      setTimeout(() => { overlay.style.display = 'none'; }, 700);
+      startMusic();
+    }
+
+    function sendVirtualHug(e) {
+      hugCount++;
+      document.getElementById('hugCounterBadge').textContent = `${hugCount} Semangat Terkirim`;
+      const emojis = ['🤗', '💖', '🌷', '✨', '🤍', '🫂'];
+      for (let i = 0; i < 7; i++) {
+        const el = document.createElement('div');
+        el.className = 'floating-heart text-2xl';
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        const offsetX = (Math.random() - 0.5) * 140;
+        el.style.left = `${(e.clientX || window.innerWidth / 2) + offsetX}px`;
+        el.style.top = `${(e.clientY || window.innerHeight / 2)}px`;
+        el.style.animationDuration = `${1.3 + Math.random() * 0.8}s`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2200);
+      }
+    }
+
+    function openModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (id === 'qrModal') generateQRCode();
+    }
+
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function generateQRCode() {
+      const container = document.getElementById('qrcodeContainer');
+      container.innerHTML = '';
+      new QRCode(container, {
+        text: window.location.href,
+        width: 190,
+        height: 190,
+        colorDark: "#0d0b12",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+    function downloadQR() {
+      const canvas = document.querySelector('#qrcodeContainer canvas');
+      const img = document.querySelector('#qrcodeContainer img');
+      const link = document.createElement('a');
+      link.download = 'QR-Semangat-Mawall.png';
+      if (canvas) link.href = canvas.toDataURL("image/png");
+      else if (img) link.href = img.src;
+      link.click();
+    }
+
+    function copyShareLink() {
+      navigator.clipboard.writeText(window.location.href).then(() => {
+        const btn = document.getElementById('copyLinkBtn');
+        btn.textContent = "Link Berhasil Disalin! ✅";
+        setTimeout(() => { btn.textContent = "Salin Link Kartu 🔗"; }, 2000);
+      });
+    }
+
+    loadChecklist();
+  </script>
+</body>
+</html>
